@@ -200,6 +200,95 @@ public partial class MainWindow
         foreach(string view in new[]{"Sound","Equalizer","Advanced","Controls","Explore","Connection"})
         {PreviewPage(view);await Idle();Check(PageScroll.ExtentWidth<=PageScroll.ViewportWidth+1,"No horizontal overflow at minimum size: "+view);}
         Check(Math.Abs(ActualWidth-330)<2&&Math.Abs(ActualHeight-600)<2,"Smallest window keeps portrait ratio");
+        Check(VisualizerToggle.IsChecked==false&&FooterVisualizer.Visibility==Visibility.Collapsed&&GradientButton.IsVisible&&StatusLabel.IsVisible,"Audio visualizer defaults off with its footer controls and status available");
+        Rect Bounds(FrameworkElement element)=>new(element.TranslatePoint(new Point(0,0),this),new Size(element.ActualWidth,element.ActualHeight));
+        (Rect Navigation,Rect Toggle,Rect Gradient) FooterBounds()=> (Bounds((Border)Navigation.Parent),Bounds(VisualizerToggle),Bounds(GradientButton));
+        bool SameBounds(Rect before,Rect after)=>Math.Abs(before.Left-after.Left)<=1&&Math.Abs(before.Top-after.Top)<=1&&Math.Abs(before.Width-after.Width)<=1&&Math.Abs(before.Height-after.Height)<=1;
+        bool FooterMatches((Rect Navigation,Rect Toggle,Rect Gradient) before)
+        {
+            var after=FooterBounds();
+            return SameBounds(before.Navigation,after.Navigation)&&SameBounds(before.Toggle,after.Toggle)&&SameBounds(before.Gradient,after.Gradient);
+        }
+        bool OverlaysPage(FrameworkElement element)
+        {
+            Rect bounds=Bounds(element),overlap=Rect.Intersect(bounds,Bounds(PageScroll));
+            return !overlap.IsEmpty&&overlap.Width>=bounds.Width-1&&overlap.Height>=bounds.Height*.75;
+        }
+        bool ControlReceivesHit(FrameworkElement control)
+        {
+            Rect bounds=Bounds(control);
+            var hit=InputHitTest(new Point(bounds.Left+bounds.Width/2,bounds.Top+bounds.Height/2));
+            return ReferenceEquals(hit,control)||(hit is Visual visual&&control.IsAncestorOf(visual));
+        }
+        bool FooterControlsOverlayPage()=>OverlaysPage(VisualizerToggle)&&OverlaysPage(GradientButton)&&ControlReceivesHit(VisualizerToggle)&&ControlReceivesHit(GradientButton);
+        var minimumFooter=FooterBounds();
+        Check(OverlaysPage((Border)Navigation.Parent),"Navigation floats over the scroll viewport at minimum size");
+        Check(FooterControlsOverlayPage(),"Floating footer controls receive input above the scroll viewport at minimum size");
+        string footerStatus=StatusLabel.Text;
+        VisualizerToggle.IsChecked=true;VisualizerToggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();
+        Check(FooterVisualizer.IsVisible&&preferencesStore.Load().AudioVisualizerEnabled,"Enabling the audio visualizer displays the bars and saves the preference");
+        Check(FooterMatches(minimumFooter),"Enabling the visualizer keeps navigation and footer controls static at minimum size");
+        Check(OverlaysPage(FooterVisualizer)&&FooterControlsOverlayPage(),"Enabled visualizer and controls float over the scroll viewport at minimum size");
+        Check(visualizerCapture!=null&&visualizerTimer.IsEnabled,"Enabling the visible visualizer starts audio capture and rendering");
+        Rect bars=Bounds(FooterVisualizer),toggleBounds=Bounds(VisualizerToggle),gradientBounds=Bounds(GradientButton);
+        Rect navigationBounds=Bounds((Border)Navigation.Parent);
+        Check(Math.Abs(ActualWidth-330)<2&&Math.Abs(ActualHeight-600)<2&&bars.Width>ActualWidth/2&&bars.Height>10&&Math.Abs(bars.Top-navigationBounds.Bottom)<=4&&bars.Bottom>=ActualHeight-12,"Audio visualizer spans the footer directly beneath the navigation at minimum size");
+        Check(toggleBounds.Left>=bars.Right-1&&gradientBounds.Left>=bars.Right-1&&Math.Max(toggleBounds.Right,gradientBounds.Right)<=ActualWidth&&VisualizerToggle.IsVisible&&GradientButton.IsVisible,"Both visualizer controls fit to the right of the bars");
+        Check(StatusLabel.Visibility==Visibility.Collapsed&&StatusLabel.Text==footerStatus,"Enabling the visualizer collapses the status text while preserving its message");
+        foreach(string view in new[]{"Sound","Equalizer","Advanced","Controls","Explore","Connection"})
+        {PreviewPage(view);await Idle();Check(FooterVisualizer.IsVisible&&PageScroll.ExtentWidth<=PageScroll.ViewportWidth+1,"Enabled visualizer fits minimum navigation layout: "+view);}
+        PageScroll.ScrollToEnd();await Idle();
+        Check(PageScroll.ScrollableHeight>0&&Bounds(PageContent).Bottom<=Bounds((Border)Navigation.Parent).Top+1,"The page can scroll its final content above the floating navigation and visualizer");
+        PageScroll.ScrollToTop();await Idle();
+        var gradientsSeen=new HashSet<string>{FooterVisualizer.GradientName};
+        for(int i=0;i<2;i++)
+        {
+            string previousGradient=FooterVisualizer.GradientName;
+            Brush previousBrush=FooterVisualizer.GradientBrush;
+            GradientButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();
+            Check(FooterVisualizer.GradientName!=previousGradient&&preferencesStore.Load().AudioVisualizerGradient==FooterVisualizer.GradientName,"Gradient control cycles the palette and saves the selection");
+            Check(FooterVisualizer.GradientBrush!=previousBrush&&GradientSwatch.Background==FooterVisualizer.GradientBrush,"Gradient swatch reflects the selected bar colors");
+            gradientsSeen.Add(FooterVisualizer.GradientName);
+        }
+        Check(gradientsSeen.Count==3,"At least three distinct audio visualizer gradients are available");
+        var syntheticVisualizer=new AudioVisualizer{Width=256,Height=28};
+        syntheticVisualizer.Measure(new Size(256,28));syntheticVisualizer.Arrange(new Rect(0,0,256,28));
+        byte[] RenderBars()
+        {
+            syntheticVisualizer.UpdateLayout();
+            var bitmap=new RenderTargetBitmap(256,28,96,96,PixelFormats.Pbgra32);bitmap.Render(syntheticVisualizer);
+            var pixels=new byte[256*28*4];bitmap.CopyPixels(pixels,256*4,0);return pixels;
+        }
+        int LitPixelsInBar(byte[] pixels,int x)=>Enumerable.Range(0,28).Count(y=>pixels[(y*256+x)*4+3]>127);
+        var idlePixels=RenderBars();
+        var sampleLevels=Enumerable.Range(0,AudioSpectrum.BarCount).Select(i=>i%2==0?1f:.25f).ToArray();
+        syntheticVisualizer.UpdateLevels(sampleLevels);var playingPixels=RenderBars();
+        Check(LitPixelsInBar(idlePixels,1)==1&&LitPixelsInBar(playingPixels,1)>LitPixelsInBar(playingPixels,5)&&LitPixelsInBar(playingPixels,5)>1&&LitPixelsInBar(playingPixels,3)==0,"Synthetic spectrum renders separated rectangular bars with different heights from the baseline");
+        syntheticVisualizer.Reset();Check(RenderBars().SequenceEqual(idlePixels),"The visualizer returns to its resting baseline after clearing the spectrum");
+        FooterVisualizer.UpdateLevels(sampleLevels);UpdateLayout();CaptureWindow(".visualizer");
+        string visualizerSettings=reportPath+".visualizer-settings.json";
+        new PreferencesStore(visualizerSettings).Save(preferencesStore.Load());
+        var visualizerWindow=new MainWindow(visualizerSettings,new SmokeStartupRegistration(),new SmokeAppUpdates());
+        Check(visualizerWindow.VisualizerToggle.IsChecked==true&&visualizerWindow.FooterVisualizer.GradientName==FooterVisualizer.GradientName&&visualizerWindow.StatusLabel.Visibility==Visibility.Collapsed,"Saved audio visualizer preferences and hidden status are restored in a new window");
+        visualizerWindow.ExitApplication();
+        VisualizerToggle.IsChecked=false;VisualizerToggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();
+        Check(FooterMatches(minimumFooter),"Disabling the visualizer keeps navigation and footer controls static at minimum size");
+        Check(FooterVisualizer.Visibility==Visibility.Collapsed&&!preferencesStore.Load().AudioVisualizerEnabled&&StatusLabel.IsVisible&&StatusLabel.Text==footerStatus,"Disabling the visualizer restores the status footer and saves the preference");
+        Check(visualizerCapture==null&&!visualizerTimer.IsEnabled,"Disabling the visualizer stops audio capture and rendering");
+        Height=Math.Min(800,MaxHeight);await Idle();
+        var normalFooter=FooterBounds();
+        Check(OverlaysPage((Border)Navigation.Parent),"Navigation floats over the scroll viewport at normal size");
+        Check(FooterControlsOverlayPage(),"Floating footer controls receive input above the scroll viewport at normal size");
+        VisualizerToggle.IsChecked=true;VisualizerToggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();
+        Check(FooterMatches(normalFooter),"Enabling the visualizer keeps navigation and footer controls static at normal size");
+        Check(OverlaysPage(FooterVisualizer)&&FooterControlsOverlayPage(),"Enabled visualizer and controls float over the scroll viewport at normal size");
+        WindowState=WindowState.Minimized;await Idle();
+        Check(visualizerCapture==null&&!visualizerTimer.IsEnabled,"Minimizing the window pauses audio capture and rendering");
+        WindowState=WindowState.Normal;await Idle();
+        Check(visualizerCapture!=null&&visualizerTimer.IsEnabled,"Restoring the window resumes the enabled visualizer");
+        var restoredFooter=FooterBounds();
+        VisualizerToggle.IsChecked=false;VisualizerToggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();
+        Check(FooterMatches(restoredFooter),"Disabling the visualizer keeps navigation and footer controls static at normal size");
         Height=800;await Idle();
         InitializeTray();Check(tray?.Visible==true,"Tray icon created");
         MinimizeButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await Idle();

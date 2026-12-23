@@ -9,15 +9,17 @@ dotnet build NothingOnWindows.csproj -c Release
 dotnet run --project tests/ProtocolChecks.csproj -c Release
 ```
 
-The current release passes 390 offline core checks and 353 WPF/window/tray checks. Core checks cover framing and CRC, request/notification correlation, EQ serialization/headroom, invalid input, batteries/charging, firmware gates, all 11 identities, model-specific reads and control mappings, and read-only synchronization.
+The current release passes 390 offline core checks and 388 WPF/window/tray checks. Core checks cover framing and CRC, request/notification correlation, EQ serialization/headroom, invalid input, batteries/charging, firmware gates, all 11 identities, model-specific reads and control mappings, and read-only synchronization.
 
 UI checks cover all six views for all 11 profiles at default and minimum size, embedded photos, profile selection, eight resize edges, the portrait ratio, tray lifecycle, single-instance activation, differing preset graphs, deferred state updates, advanced draft preservation, and rejection of unsupported writes. They inject simulated packets and send no headphone writes.
+
+Visualizer checks use synthetic spectrum levels to verify rectangular bar rendering and gradients deterministically. They also cover saved preferences, hidden status text, start/stop behavior, floating navigation and visualizer overlays, control hit-testing, stationary positions across toggles, and scrolling past the overlays at minimum and normal window sizes. Native Windows loopback initialization and receipt of playback-endpoint packets were verified separately. Playback data is analyzed in memory and discarded.
 
 Run UI checks or capture disconnected screenshots with a built application:
 
 ```powershell
-artifacts/releases/v0.1.4/NothingOnWindows/NothingOnWindows.exe --ui-smoke artifacts/ui-smoke.json
-artifacts/releases/v0.1.4/NothingOnWindows/NothingOnWindows.exe --snapshot artifacts/preview.png
+artifacts/releases/v0.1.5/NothingOnWindows/NothingOnWindows.exe --ui-smoke artifacts/ui-smoke.json
+artifacts/releases/v0.1.5/NothingOnWindows/NothingOnWindows.exe --snapshot artifacts/preview.png
 ```
 
 Snapshot mode exports Sound, Equalizer, Advanced, Controls, Explore, and Connection images. `--live` requests read-only connected-device data; `--catalog` requests the online catalog. `--auto` exercises the normal automatic discovery/connection path, reads settings only, and writes a small connection-status report beside the screenshots. The README uses disconnected previews.
@@ -41,10 +43,10 @@ Write tests never run during normal startup, packaging, screenshot capture, or o
 ## Release packaging
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.4
+powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.5
 ```
 
-This produces `artifacts/releases/v0.1.4/` with a self-contained Windows x64 application ZIP, matching source ZIP, and `SHA256SUMS.txt`. Packaging refuses to overwrite an existing release folder. Choose a new version or a fresh `-OutputDirectory` for a rebuild. `-RuntimeVersion` selects the bundled .NET patch; the initial release uses 10.0.13. `-SkipUiChecks` is available for environments without a desktop; run UI checks on a Windows desktop before publishing.
+This produces `artifacts/releases/v0.1.5/` with a self-contained Windows x64 application ZIP, matching source ZIP, and `SHA256SUMS.txt`. Packaging refuses to overwrite an existing release folder. Choose a new version or a fresh `-OutputDirectory` for a rebuild. `-RuntimeVersion` selects the bundled .NET patch (10.0.13 for this release). `-SkipUiChecks` is available for environments without a desktop. Run UI checks on a Windows desktop before publishing.
 
 The source archive uses Git's tracked and nonignored file list, including working changes. It omits `.git`, runtime caches, build outputs, research downloads, and local artifacts. Keep new local-only files ignored. The portable application includes `Source.zip`, license/attribution files, image provenance, and documentation.
 

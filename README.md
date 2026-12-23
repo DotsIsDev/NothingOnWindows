@@ -31,7 +31,7 @@ Explore loads its online catalog on request; the screenshot shows its initial st
 
 ## Download and connect
 
-1. Download `NothingOnWindows-v0.1.4-win-x64.zip` from [Releases](https://github.com/DotsIsDev/NothingOnWindows/releases/latest).
+1. Download `NothingOnWindows-v0.1.5-win-x64.zip` from [Releases](https://github.com/DotsIsDev/NothingOnWindows/releases/latest).
 2. Extract the whole ZIP, then open `NothingOnWindows/NothingOnWindows.exe`. Keep the extracted files together. No installation or administrator access is needed.
 3. Pair your device in **Windows Settings → Bluetooth & devices**, and power it on. For earbuds, take them out of their case.
 4. The app automatically opens its control connection when Windows reports your device connected. If several devices are connected, it prefers your last selection; otherwise use **Connect** to choose one.
@@ -55,7 +55,10 @@ Available controls depend on the selected model, firmware, and successful device
 | Controls | Model- and firmware-specific button, roller, earbud, and case assignments; fixed actions are labeled |
 | Device settings | Battery/charging, firmware, low lag, and wearing detection where exposed |
 | Live updates | Device notifications and read-only polling keep Sound and EQ in sync with physical controls |
+| Audio visualizer | Optional 64-bar spectrum of Windows playback with six color gradients and floating navigation and visualizer |
 | Desktop behavior | Resizable 11:20 portrait window, custom Minimize/Close, system tray menu, and optional Start with Windows |
+
+Use the small spectrum button beneath the navigation bar to enable the audio visualizer. The adjacent color button cycles through the six gradients. Both preferences are saved, and the visualizer defaults to off. The navigation stays in place when toggled. Capture follows the default Windows playback device, works independently of the Bluetooth control connection, and pauses while the window is minimized or hidden.
 
 Enable **Settings → Application → Closing app minimizes to tray** to keep the connection active when closing the window. This defaults to off. The tray menu offers **Open**, **Settings**, and **Exit**; Exit always quits.
 
@@ -106,14 +109,14 @@ dotnet run --project NothingOnWindows.csproj -c Release
 Create the portable package, matching source archive, and SHA-256 checksums:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.4
+powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.5
 ```
 
 Packaging runs the core checks and offline UI/tray checks without connecting to headphones or writing their settings. See [development and validation notes](docs/DEVELOPMENT.md) for diagnostics and test coverage.
 
 ## Privacy and issue reports
 
-Device control uses local Bluetooth. Explore contacts Nothing's public Playground service when requested. Update checks and downloads contact GitHub when requested. Settings and saved profiles are stored under `%LOCALAPPDATA%/NothingOnWindows`; there is no project telemetry service.
+Device control uses local Bluetooth. When enabled, the visualizer processes Windows playback samples locally in memory and discards them. Explore contacts Nothing's public Playground service when requested. Update checks and downloads contact GitHub when requested. Settings and saved profiles are stored under `%LOCALAPPDATA%/NothingOnWindows`. There is no project telemetry service.
 
 When [reporting an issue](https://github.com/DotsIsDev/NothingOnWindows/issues), include the app version, Windows version, model, firmware, and steps to reproduce it. Review connection reports before attaching them: they can contain device names, settings, and raw responses. Local reports and backups are excluded from this repository and release.
 

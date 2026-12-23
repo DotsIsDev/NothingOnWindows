@@ -4,6 +4,7 @@
   <SolidColorBrush x:Key="Muted" Color="#AAAAAA"/>
   <LinearGradientBrush x:Key="GlassButtonFill" StartPoint="0,0" EndPoint=".7,1"><GradientStop Color="#20FFFFFF" Offset="0"/><GradientStop Color="#0C353535" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint=".8,1"><GradientStop Color="#55DADADA" Offset="0"/><GradientStop Color="#12666666" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="FloatingGlass" StartPoint="0,0" EndPoint=".7,1"><GradientStop Color="#D52C2C2C" Offset="0"/><GradientStop Color="#EC191919" Offset="1"/></LinearGradientBrush>
   <Style x:Key="GlassSwitch" TargetType="ToggleButton">
    <Setter Property="Cursor" Value="Hand"/><Setter Property="Width" Value="50"/><Setter Property="Height" Value="29"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
@@ -18,6 +19,17 @@
    <Setter Property="Foreground" Value="#F4F4F4"/><Setter Property="Background" Value="{StaticResource GlassButtonFill}"/><Setter Property="BorderBrush" Value="{StaticResource GlassEdge}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="18,10"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="22" Padding="{TemplateBinding Padding}"><Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Opacity=".15"/></Border.Effect><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#C4E0E0E0"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.65"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#FFFFFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.38"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
   </Style>
+  <Style x:Key="VisualizerIconButton" TargetType="ButtonBase">
+   <Setter Property="Width" Value="23"/><Setter Property="Height" Value="20"/><Setter Property="Margin" Value="3,0,0,2"/><Setter Property="Padding" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="#0CFFFFFF"/><Setter Property="Foreground" Value="#999999"/><Setter Property="BorderBrush" Value="#33FFFFFF"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ButtonBase">
+    <Border x:Name="IconFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="IconFrame" Property="BorderBrush" Value="#AAFFFFFF"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="IconFrame" Property="Opacity" Value=".65"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="IconFrame" Property="BorderBrush" Value="White"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="VisualizerIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource VisualizerIconButton}">
+   <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#35FFFFFF"/><Setter Property="BorderBrush" Value="#77FFFFFF"/></Trigger></Style.Triggers>
+  </Style>
   <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#F4F4F4"/><Setter Property="Background" Value="#171717"/><Setter Property="Padding" Value="12,9"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border x:Name="Item" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#383838"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#2B2B2B"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
   <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#F4F4F4"/><Setter Property="Background" Value="{StaticResource GlassButtonFill}"/><Setter Property="MinHeight" Value="36"/><Setter Property="MinWidth" Value="110"/><Setter Property="Margin" Value="0,4,8,8"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" ClickMode="Press"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="{StaticResource GlassButtonFill}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="12" Padding="12,8"><TextBlock Text="⌄" HorizontalAlignment="Right" Foreground="White"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton><ContentPresenter Margin="12,7,28,7" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/><Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"><Border Background="#F21C1C1C" CornerRadius="12" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="320"><ScrollViewer><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border></Popup></Grid><ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
@@ -29,8 +41,8 @@
   <Style TargetType="ScrollBar"><Setter Property="Width" Value="5"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical"><Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="3" Background="#697F7F7F"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton></Track></ControlTemplate></Setter.Value></Setter></Style>
  </Window.Resources>
  <Border BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="18" Padding="4">
- <Grid><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/><RowDefinition Height="51"/><RowDefinition Height="25"/></Grid.RowDefinitions>
-  <Grid x:Name="GlassBackdrop" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+ <Grid><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Grid x:Name="GlassBackdrop" Grid.RowSpan="2" IsHitTestVisible="False" ClipToBounds="True">
    <Viewbox Stretch="Fill"><Canvas Width="440" Height="800" Background="#080808">
     <Ellipse Canvas.Left="-210" Canvas.Top="-70" Width="480" Height="440"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#702C2C2C" Offset="0"/><GradientStop Color="#00212121" Offset="1"/></RadialGradientBrush></Ellipse.Fill><Ellipse.Effect><BlurEffect Radius="45"/></Ellipse.Effect></Ellipse>
     <Ellipse Canvas.Left="180" Canvas.Top="280" Width="420" Height="470"><Ellipse.Fill><RadialGradientBrush><GradientStop Color="#70343434" Offset="0"/><GradientStop Color="#00242424" Offset="1"/></RadialGradientBrush></Ellipse.Fill><Ellipse.Effect><BlurEffect Radius="55"/></Ellipse.Effect></Ellipse>
@@ -48,7 +60,7 @@
   <DockPanel Grid.Row="1">
    <Button x:Name="UpdateBanner" DockPanel.Dock="Top" Visibility="Collapsed" Click="UpdateBanner_Click" Margin="14,6,14,0" Padding="12,8" AutomationProperties.Name="Review available app update"><TextBlock x:Name="UpdateBannerText" FontSize="11"/></Button>
   <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,6,14,0">
-   <StackPanel>
+   <StackPanel Margin="0,0,0,85">
     <StackPanel x:Name="DevicePanel" Margin="0,0,0,14">
      <Image x:Name="ProductPhoto" Source="Assets/headphone-a-product.png" Width="132" Height="132" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Nothing Headphone (a), black product photo"/>
      <TextBlock x:Name="DeviceName" Text="Headphone (a)" FontFamily="Georgia" FontSize="21" HorizontalAlignment="Center"/>
@@ -62,7 +74,26 @@
    </StackPanel>
   </ScrollViewer>
   </DockPanel>
-  <Border Grid.Row="2" Background="#14FFFFFF" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="17" Margin="10,4,10,0"><UniformGrid x:Name="Navigation" Columns="5" VerticalAlignment="Center" Margin="3,0"/></Border>
-  <TextBlock x:Name="StatusLabel" Grid.Row="3" Text="Connect your headphones to begin." FontSize="10" Foreground="#AAAAAA" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="14,0,14,4" VerticalAlignment="Center" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+  <Grid Grid.Row="1" Panel.ZIndex="1" VerticalAlignment="Bottom" Margin="10,0,10,0">
+   <Grid.RowDefinitions><RowDefinition Height="47"/><RowDefinition Height="30"/></Grid.RowDefinitions>
+   <Border Background="{StaticResource FloatingGlass}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="17">
+    <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="4" Direction="270" Opacity=".45" RenderingBias="Performance"/></Border.Effect>
+    <UniformGrid x:Name="Navigation" Columns="5" VerticalAlignment="Center" Margin="3,0"/>
+   </Border>
+   <Border Grid.Row="1" Background="{StaticResource FloatingGlass}" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="8" Padding="3,1,3,1">
+    <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity=".35" RenderingBias="Performance"/></Border.Effect>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBlock x:Name="StatusLabel" Text="Connect your headphones to begin." FontSize="10" Foreground="#AAAAAA" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,4,4" VerticalAlignment="Center" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+     <ui:AudioVisualizer x:Name="FooterVisualizer" Margin="0,0,4,0" Visibility="Collapsed" IsHitTestVisible="False"/>
+     <ToggleButton x:Name="VisualizerToggle" Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource VisualizerIconToggle}" Click="VisualizerToggle_Click" AutomationProperties.Name="Audio visualizer" ToolTip="Turn audio visualizer on">
+      <Path Data="M0,8 H2 V12 H0 Z M3,3 H5 V12 H3 Z M6,0 H8 V12 H6 Z M9,5 H11 V12 H9 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=ToggleButton}}" Width="12" Height="12" Stretch="Uniform"/>
+     </ToggleButton>
+     <Button x:Name="GradientButton" Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource VisualizerIconButton}" Click="GradientButton_Click" AutomationProperties.Name="Audio visualizer color gradient" ToolTip="Change audio visualizer color gradient">
+      <Border x:Name="GradientSwatch" Width="12" Height="10" CornerRadius="2"/>
+     </Button>
+    </Grid>
+   </Border>
+  </Grid>
  </Grid></Border>
 </Window>

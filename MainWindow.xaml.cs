@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         aspectRatio=new AspectRatioWindow(this);
         preferencesStore = new PreferencesStore(preferencesPath);
         try { preferences = preferencesStore.Load(); } catch(Exception ex) { StatusLabel.Text="Could not load app preferences: "+ex.Message; }
+        InitializeAudioVisualizer();
         foreach (string name in new[] { "Sound", "Equalizer", "Controls", "Explore", "Connection" })
         {
             var b = new Button { Content = name == "Connection" ? "Settings" : name == "Equalizer" ? "EQ" : name, Padding = new Thickness(3,9,3,9), FontSize = 10, Margin = new Thickness(1,0,1,0), HorizontalAlignment=HorizontalAlignment.Stretch };

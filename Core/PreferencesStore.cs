@@ -6,6 +6,8 @@ public sealed record AppPreferences
 {
     public bool CloseToTray { get; init; }
     public bool CheckUpdatesAtStartup { get; init; }
+    public bool AudioVisualizerEnabled { get; init; }
+    public string? AudioVisualizerGradient { get; init; }
     public string? LastDeviceId { get; init; }
     public string? LastDeviceModel { get; init; }
 }
