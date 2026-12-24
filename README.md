@@ -10,12 +10,12 @@ A compact, unofficial Windows companion for Nothing headphones and earbuds. Cont
 
 ## See the app
 
-Actual application renders at its default 440 × 800 portrait size. These show disconnected previews; controls become available after the app reads the connected device. Product photos belong to Nothing and/or its licensors.
+These disconnected previews show the app at its default 440 × 800 portrait size. The audio visualizer is enabled with sample spectrum levels, and its bars sit directly beneath the floating navigation bar. Device controls become available after the app reads the connected device. Product photos belong to Nothing and/or its licensors.
 
 <table>
   <tr><th>Sound</th><th>Simple EQ</th><th>Advanced EQ</th></tr>
   <tr>
-    <td><img src="docs/images/sound.png" width="280" alt="Sound page with Headphone (a), noise cancellation, and spatial audio"></td>
+    <td><img src="docs/images/sound.png" width="280" alt="Sound page with Headphone (a), noise cancellation, spatial audio, and the audio visualizer"></td>
     <td><img src="docs/images/equalizer.png" width="280" alt="Simple EQ with bass, mid, and treble graph and presets"></td>
     <td><img src="docs/images/advanced.png" width="280" alt="Advanced EQ with eight bands and custom profiles"></td>
   </tr>
@@ -23,7 +23,7 @@ Actual application renders at its default 440 × 800 portrait size. These show d
   <tr>
     <td><img src="docs/images/controls.png" width="280" alt="Button, roller, and paddle control assignments"></td>
     <td><img src="docs/images/explore.png" width="280" alt="Explore page for Nothing Playground equalizer profiles"></td>
-    <td><img src="docs/images/settings.png" width="280" alt="Settings with close-to-tray toggle and device profile selector"></td>
+    <td><img src="docs/images/settings.png" width="280" alt="Settings page with the floating navigation bar above the spectrum bars"></td>
   </tr>
 </table>
 
