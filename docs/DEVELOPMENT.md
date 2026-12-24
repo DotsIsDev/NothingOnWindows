@@ -18,8 +18,8 @@ Visualizer checks use synthetic spectrum levels to verify rectangular bar render
 Run UI checks or capture disconnected screenshots with a built application:
 
 ```powershell
-artifacts/releases/v0.1.5/NothingOnWindows/NothingOnWindows.exe --ui-smoke artifacts/ui-smoke.json
-artifacts/releases/v0.1.5/NothingOnWindows/NothingOnWindows.exe --snapshot artifacts/preview.png
+artifacts/releases/v0.1.6/NothingOnWindows/NothingOnWindows.exe --ui-smoke artifacts/ui-smoke.json
+artifacts/releases/v0.1.6/NothingOnWindows/NothingOnWindows.exe --snapshot artifacts/preview.png
 ```
 
 Snapshot mode exports Sound, Equalizer, Advanced, Controls, Explore, and Connection images. `--live` requests read-only connected-device data; `--catalog` requests the online catalog. `--auto` exercises the normal automatic discovery/connection path, reads settings only, and writes a small connection-status report beside the screenshots. The README uses disconnected previews.
@@ -43,10 +43,10 @@ Write tests never run during normal startup, packaging, screenshot capture, or o
 ## Release packaging
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.5
+powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.6
 ```
 
-This produces `artifacts/releases/v0.1.5/` with a self-contained Windows x64 application ZIP, matching source ZIP, and `SHA256SUMS.txt`. Packaging refuses to overwrite an existing release folder. Choose a new version or a fresh `-OutputDirectory` for a rebuild. `-RuntimeVersion` selects the bundled .NET patch (10.0.13 for this release). `-SkipUiChecks` is available for environments without a desktop. Run UI checks on a Windows desktop before publishing.
+This produces `artifacts/releases/v0.1.6/` with a self-contained Windows x64 application ZIP, matching source ZIP, and `SHA256SUMS.txt`. Packaging refuses to overwrite an existing release folder. Choose a new version or a fresh `-OutputDirectory` for a rebuild. `-RuntimeVersion` selects the bundled .NET patch (10.0.13 for this release). `-SkipUiChecks` is available for environments without a desktop. Run UI checks on a Windows desktop before publishing.
 
 The source archive uses Git's tracked and nonignored file list, including working changes. It omits `.git`, runtime caches, build outputs, research downloads, and local artifacts. Keep new local-only files ignored. The portable application includes `Source.zip`, license/attribution files, image provenance, and documentation.
 

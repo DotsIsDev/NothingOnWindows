@@ -1,5 +1,5 @@
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.1.5',
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.1.6',
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$RuntimeVersion = '10.0.13',
     [string]$OutputDirectory,
     [switch]$SkipUiChecks

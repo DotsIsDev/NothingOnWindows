@@ -31,7 +31,7 @@ Explore loads its online catalog on request; the screenshot shows its initial st
 
 ## Download and connect
 
-1. Download `NothingOnWindows-v0.1.5-win-x64.zip` from [Releases](https://github.com/DotsIsDev/NothingOnWindows/releases/latest).
+1. Download `NothingOnWindows-v0.1.6-win-x64.zip` from [Releases](https://github.com/DotsIsDev/NothingOnWindows/releases/latest).
 2. Extract the whole ZIP, then open `NothingOnWindows/NothingOnWindows.exe`. Keep the extracted files together. No installation or administrator access is needed.
 3. Pair your device in **Windows Settings → Bluetooth & devices**, and power it on. For earbuds, take them out of their case.
 4. The app automatically opens its control connection when Windows reports your device connected. If several devices are connected, it prefers your last selection; otherwise use **Connect** to choose one.
@@ -109,7 +109,7 @@ dotnet run --project NothingOnWindows.csproj -c Release
 Create the portable package, matching source archive, and SHA-256 checksums:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.5
+powershell -ExecutionPolicy Bypass -File tools/PublishRelease.ps1 -Version 0.1.6
 ```
 
 Packaging runs the core checks and offline UI/tray checks without connecting to headphones or writing their settings. See [development and validation notes](docs/DEVELOPMENT.md) for diagnostics and test coverage.
